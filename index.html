@@ -207,6 +207,8 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
 
 /* ---------- Zonas de limpieza ---------- */
 .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:16px}
+.zonalist{display:flex;flex-direction:column;gap:24px;padding:16px}
+.zonasec .zones{padding:0}
 .zone{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid var(--line);border-radius:10px;
   background:var(--paper-2);cursor:pointer;text-align:left}
 .zone:hover{border-color:var(--ink-3)}
@@ -439,7 +441,7 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
         <div class="field"><label>Responsable</label><div class="readonly" id="lResp">chris</div></div>
         <div class="field grow"><label for="lObs">Observaciones (opcional)</label><input id="lObs" type="text" placeholder="Ej.: se repuso sanitizante"></div>
       </div>
-      <div class="zones" id="zoneGrid"></div>
+      <div class="zonalist" id="zoneGrid"></div>
       <div class="zonefoot">
         <span id="zoneCount">Ninguna zona seleccionada</span>
         <div class="spacer"></div>
@@ -567,9 +569,10 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
     limpieza: {
       icon:"i-clean", title:"Registros de limpieza", short:"Limpieza",
       desc:"Marca las zonas que se limpiaron; queda registrado con tu nombre y hora.",
-      zones:["Piso sala de venta","Baños","Máquinas de frío","Mesón cajas","Máquina de cortar carne"],
+      zones:["Piso sala de venta","Baños","Máquinas de frío","Mesón cajas"],
+      secciones:null,
       badge:{f:"area", ok:[]},
-      filter:{f:"area", label:"Zona", opts:["Piso sala de venta","Baños","Máquinas de frío","Mesón cajas","Máquina de cortar carne"]},
+      filter:{f:"area", label:"Zona", opts:["Piso sala de venta","Baños","Máquinas de frío","Mesón cajas"]},
       fields:[
         {k:"fecha", l:"Fecha", t:"date", req:true},
         {k:"hora", l:"Hora", t:"time"},
@@ -638,6 +641,25 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
     }
   };
   var GRUPOS_BASE = MODS.temperatura.groups;
+  /* ---------- zonas de limpieza ----------
+     La sección "Zona rotisería" va en todos los locales menos Licores Casa Vera. */
+  var ZONAS_GENERAL = ["Piso sala de venta","Baños","Máquinas de frío","Mesón cajas"];
+  var ZONAS_ROTISERIA = ["Paredes","Piso","Mesón","Máquina de cortar carnes"];
+  function seccionesLimpieza(id){
+    var secs = [{ g:"General", zs:ZONAS_GENERAL.slice() }];
+    if(id !== "licores"){
+      secs.push({ g:"Zona rotisería", zs:ZONAS_ROTISERIA.map(function(z){ return "Rotisería · "+z; }) });
+    }
+    return secs;
+  }
+  function aplicaZonas(id){
+    var secs = seccionesLimpieza(id);
+    MODS.limpieza.secciones = secs;
+    var todas = [];
+    secs.forEach(function(s){ s.zs.forEach(function(z){ todas.push(z); }); });
+    MODS.limpieza.zones = todas;
+    MODS.limpieza.filter.opts = todas.slice();
+  }
   function aplicaGrupos(){
     MODS.temperatura.machines = [];
     MODS.temperatura.groups.forEach(function(s){
@@ -646,6 +668,7 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
     MODS.temperatura.fields.forEach(function(f){ if(f.k==="equipo") f.list=MODS.temperatura.machines.slice(); });
   }
   aplicaGrupos();
+  aplicaZonas(null);
   function grupoDe(k){ return k && k.indexOf(" · ")>=0 ? k.split(" · ")[0] : ""; }
   function cortoDe(k){ return k && k.indexOf(" · ")>=0 ? k.split(" · ")[1] : k; }
   function rangoDe(k){
@@ -693,7 +716,7 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
     ]},
     anibal:{ n:"Casa Vera", d:"Aníbal Pinto 1405", corto:"Aníbal Pinto 1405", logo:LOGO_CASAVERA, grupos:[
       {g:"Refrigerados", ms:["Máquina 1","Máquina 2","Máquina 3","Máquina 4"], min:0, max:5},
-      {g:"Congelados", ms:["Máquina 1","Máquina 2"], max:-12},
+      {g:"Congelados", ms:["Máquina 1","Máquina 2","Máquina 3","Máquina 4","Máquina 5"], max:-12},
       {g:"Rotisería", ms:["Máquina 1","Máquina 2","Máquina 3"], min:0, max:5},
       {g:"Helados", ms:["Máquina 1","Máquina 2","Máquina 3"], max:-12}
     ]},
@@ -945,6 +968,7 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
     logo = e.logo || "";
     MODS.temperatura.groups = (e && e.grupos) ? e.grupos : GRUPOS_BASE;
     aplicaGrupos();
+    aplicaZonas(id);
     aplicaEmpresa();
   }
   $("sedeSel").addEventListener("change", function(){
@@ -1434,19 +1458,29 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
   $("btnVolverMenu2").addEventListener("click", showMenu);
   $("lFecha").addEventListener("input", function(){ if(this.value){ setWDate(this.value, true); renderLimp(); } });
 
+  function zonaCorta(z){ return z && z.indexOf(" · ")>=0 ? z.split(" · ")[1] : z; }
+  function tarjetaZona(z, f){
+    /* la zona queda limpia después de guardar: lo ya hecho se informa aparte, sin marcarla */
+    var previas = data.limpieza.filter(function(r){ return r.area===z && r.fecha===f; });
+    var ult = previas.sort(function(a,b){ return (b.hora||"").localeCompare(a.hora||""); })[0];
+    var on = !!zonasSel[z];
+    return '<button type="button" class="zone'+(on?" on":"")+'" data-zone="'+esc(z)+'">'+
+      '<span class="box"><svg><use href="#i-check"></use></svg></span>'+
+      '<span><span class="zn">'+esc(zonaCorta(z))+'</span>'+
+      '<span class="zs">'+(on ? "Seleccionada"
+        : (ult ? previas.length+(previas.length===1?" limpieza hoy · ":" limpiezas hoy · ")+esc(ult.hora||"")
+               : "Sin registrar en esta fecha"))+'</span></span></button>';
+  }
   function renderZones(){
     var f=$("lFecha").value;
-    $("zoneGrid").innerHTML = MODS.limpieza.zones.map(function(z){
-      /* la zona queda limpia después de guardar: lo ya hecho se informa aparte, sin marcarla */
-      var previas = data.limpieza.filter(function(r){ return r.area===z && r.fecha===f; });
-      var ult = previas.sort(function(a,b){ return (b.hora||"").localeCompare(a.hora||""); })[0];
-      var on = !!zonasSel[z];
-      return '<button type="button" class="zone'+(on?" on":"")+'" data-zone="'+esc(z)+'">'+
-        '<span class="box"><svg><use href="#i-check"></use></svg></span>'+
-        '<span><span class="zn">'+esc(z)+'</span>'+
-        '<span class="zs">'+(on ? "Seleccionada"
-          : (ult ? previas.length+(previas.length===1?" limpieza hoy · ":" limpiezas hoy · ")+esc(ult.hora||"")
-                 : "Sin registrar en esta fecha"))+'</span></span></button>';
+    var secs = MODS.limpieza.secciones || [{g:"General", zs:MODS.limpieza.zones}];
+    $("zoneGrid").innerHTML = secs.map(function(s){
+      var hechas = s.zs.filter(function(z){
+        return data.limpieza.some(function(r){ return r.area===z && r.fecha===f; });
+      }).length;
+      return '<div class="zonasec"><div class="secttl"><h3>'+esc(s.g)+'</h3>'+
+        '<span>'+s.zs.length+(s.zs.length===1?' zona · ':' zonas · ')+hechas+' con registro hoy</span></div>'+
+        '<div class="zones">'+s.zs.map(function(z){ return tarjetaZona(z, f); }).join("")+'</div></div>';
     }).join("");
     var n=Object.keys(zonasSel).length;
     $("zoneCount").textContent = n===0 ? "Ninguna zona seleccionada" : (n===1?"1 zona seleccionada":n+" zonas seleccionadas");
