@@ -556,7 +556,7 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
           <div class="field"><label>&nbsp;</label><button class="btn" id="btnCsvAsist" type="button">Exportar CSV</button></div>
         </div>
         <div class="tablewrap"><table>
-          <thead><tr><th>Persona</th><th>Llegada</th><th>Colación</th><th>Regreso</th><th>Permisos</th><th>Salida</th><th class="right">Horas</th></tr></thead>
+          <thead><tr><th>Persona</th><th>Llegada</th><th>Colación</th><th>Regreso</th><th>Permisos</th><th>Salida</th><th>Horas</th><th class="right">Acciones</th></tr></thead>
           <tbody id="asistSupBody"></tbody>
         </table></div>
         <div class="empty hidden" id="asistSupEmpty"><strong>Sin marcas en esta fecha</strong>Nadie ha marcado todavía.</div>
@@ -643,6 +643,45 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
 <div id="toast" class="hidden">—</div>
 
 <!-- ================= MODAL ================= -->
+<div class="scrim hidden" id="scrimPerm">
+  <form class="modal" id="formPerm" style="max-width:420px">
+    <header><h2>Autorización del supervisor</h2></header>
+    <div class="body" style="grid-template-columns:1fr">
+      <div class="field full">
+        <label for="permClave" id="permLbl">Escribe la clave de supervisor</label>
+        <input id="permClave" type="password" autocomplete="off" placeholder="Clave de supervisor" required>
+      </div>
+      <div class="full"><span class="muted" id="permErr" style="color:var(--bad);font-size:13px"></span></div>
+    </div>
+    <footer>
+      <button class="btn" type="button" id="btnPermCancel">Cancelar</button>
+      <button class="btn btn-primary" type="submit">Autorizar</button>
+    </footer>
+  </form>
+</div>
+
+<div class="scrim hidden" id="scrimCorr">
+  <div class="modal" style="max-width:520px">
+    <header><h2 id="corrTitulo">Corregir marcas</h2></header>
+    <div class="body" style="grid-template-columns:1fr">
+      <div class="full"><div class="tablewrap"><table>
+        <thead><tr><th>Marca</th><th>Hora</th><th class="right">Quitar</th></tr></thead>
+        <tbody id="corrBody"></tbody>
+      </table></div></div>
+      <div class="full" style="border-top:1px solid var(--line-soft);padding-top:12px">
+        <label style="font-size:12px;color:var(--ink-3);display:block;margin-bottom:6px">Agregar una marca que falta</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="corrTipo" style="flex:1 1 180px"></select>
+          <input id="corrHora" type="time" style="flex:0 0 130px">
+          <button class="btn btn-primary btn-sm" type="button" id="btnCorrAgregar">Agregar</button>
+        </div>
+      </div>
+      <div class="full"><span class="muted" style="font-size:12px">Toda corrección queda firmada con tu nombre.</span></div>
+    </div>
+    <footer><button class="btn" type="button" id="btnCorrCerrar">Cerrar</button></footer>
+  </div>
+</div>
+
 <div class="scrim hidden" id="scrim">
   <form class="modal" id="formReg">
     <header><svg class="mark" style="width:22px;height:22px"><use href="#mk"></use></svg><h2 id="modalTitle">Nuevo registro</h2></header>
@@ -1551,7 +1590,8 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
         '<td class="num">'+esc(de("colacion_regreso")||"—")+'</td>'+
         '<td class="num">'+(permisos||"—")+'</td>'+
         '<td class="num">'+esc(de("salida")||(cerrada?"—":"en turno"))+'</td>'+
-        '<td class="right num">'+esc(durTxt(minutosTrabajados(ms,f)))+'</td></tr>';
+        '<td class="num">'+esc(durTxt(minutosTrabajados(ms,f)))+'</td>'+
+        '<td class="right"><button class="btn btn-sm" type="button" data-corregir="'+esc(k)+'" data-nombre="'+esc(o.nombre)+'">Corregir</button></td></tr>';
     }).join("");
     $("asistSupEmpty").classList.toggle("hidden", filas.length>0);
     $("asistSupResumen").textContent = filas.length
@@ -1568,7 +1608,95 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
     renderAsist();
   }
   $("btnMarcar").addEventListener("click", function(){ marcar(this.getAttribute("data-tipo")); });
-  $("btnPermiso").addEventListener("click", function(){ marcar("permiso_salida"); });
+  /* la salida con permiso la autoriza el supervisor con su clave */
+  var CLAVE_PERMISO = "li2027";
+  var accionClave = null, claveOK = false;
+  function pedirClave(accion, etiqueta){
+    accionClave = accion;
+    $("permClave").value=""; $("permErr").textContent="";
+    $("permLbl").textContent = etiqueta;
+    $("scrimPerm").classList.remove("hidden");
+    setTimeout(function(){ try{ $("permClave").focus(); }catch(e){} }, 30);
+  }
+  function pedirClavePermiso(){
+    pedirClave(function(){ marcar("permiso_salida"); },
+      "Escribe la clave de supervisor para registrar la salida con permiso");
+  }
+  function cerrarClavePermiso(){ $("scrimPerm").classList.add("hidden"); $("permClave").value=""; }
+  $("btnPermCancel").addEventListener("click", cerrarClavePermiso);
+  $("scrimPerm").addEventListener("click", function(e){ if(e.target===this) cerrarClavePermiso(); });
+  $("formPerm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if($("permClave").value.trim() !== CLAVE_PERMISO){
+      $("permErr").textContent = "Clave incorrecta. Pídesela al supervisor.";
+      $("permClave").value=""; $("permClave").focus();
+      return;
+    }
+    cerrarClavePermiso();
+    var f = accionClave; accionClave = null;
+    if(f) f();
+  });
+  $("btnPermiso").addEventListener("click", pedirClavePermiso);
+
+  /* ---------- corrección de marcas (solo supervisores, con la clave) ---------- */
+  var corrUsuario=null, corrNombre="", corrFecha=null;
+  function abrirCorreccion(usuario, nombre, fecha){
+    corrUsuario=usuario; corrNombre=nombre; corrFecha=fecha;
+    $("corrTitulo").textContent = "Corregir marcas · "+nombre+" · "+fecha;
+    $("corrTipo").innerHTML = Object.keys(MARCAS).map(function(t){
+      return '<option value="'+t+'">'+esc(MARCAS[t].l)+'</option>';
+    }).join("");
+    $("corrHora").value = nowHM();
+    renderCorreccion();
+    $("scrimCorr").classList.remove("hidden");
+  }
+  function renderCorreccion(){
+    var ms = marcasDe(corrUsuario, corrFecha);
+    $("corrBody").innerHTML = ms.map(function(r){
+      var d=MARCAS[r.tipo]||{l:r.tipo,cls:""};
+      return '<tr><td><span class="marca-tag '+d.cls+'">'+esc(d.l)+'</span>'+
+        (r.ajuste? ' <span class="muted" style="font-size:11px" title="'+esc(r.ajuste)+'">'+esc(r.ajuste.split(" ")[0])+'</span>':'')+'</td>'+
+        '<td><input class="cel num" data-corr="'+esc(r.id)+'" type="time" value="'+esc(r.hora||"")+'" style="width:120px"></td>'+
+        '<td class="right"><button class="btn btn-sm" type="button" data-quitar="'+esc(r.id)+'">Quitar</button></td></tr>';
+    }).join("") || '<tr><td colspan="3"><span class="muted">Ese día no tiene ninguna marca.</span></td></tr>';
+  }
+  $("corrBody").addEventListener("change", function(e){
+    var el=e.target, id=el.getAttribute && el.getAttribute("data-corr");
+    if(!id) return;
+    var r=data.asistencia.filter(function(x){ return x.id===id; })[0]; if(!r) return;
+    var obj=Object.assign({}, r, {hora:el.value, ajuste:"corregida por "+nameOf(user)});
+    delete obj.id;
+    save("asistencia", id, obj);
+    toast("Hora corregida");
+    setTimeout(renderCorreccion, 60);
+  });
+  $("corrBody").addEventListener("click", function(e){
+    var b=e.target.closest && e.target.closest("[data-quitar]"); if(!b) return;
+    borrar("asistencia", b.getAttribute("data-quitar"));
+    toast("Marca eliminada");
+    setTimeout(renderCorreccion, 60);
+  });
+  $("btnCorrAgregar").addEventListener("click", function(){
+    var t=$("corrTipo").value, h=$("corrHora").value;
+    if(!h){ toast("Falta la hora"); return; }
+    save("asistencia", null, { tipo:t, usuario:corrUsuario, fecha:corrFecha, hora:h,
+      responsable:corrNombre, ajuste:"agregada por "+nameOf(user), creado:Date.now() });
+    toast(MARCAS[t].l+" agregada a las "+h);
+    setTimeout(renderCorreccion, 120);
+  });
+  $("btnCorrCerrar").addEventListener("click", function(){ $("scrimCorr").classList.add("hidden"); renderAsist(); });
+  $("scrimCorr").addEventListener("click", function(e){
+    if(e.target===this){ this.classList.add("hidden"); renderAsist(); }
+  });
+  $("asistSupBody").addEventListener("click", function(e){
+    var b=e.target.closest && e.target.closest("[data-corregir]"); if(!b) return;
+    if(!puedeEditar()){ toast("Solo el supervisor puede corregir marcas"); return; }
+    var u=b.getAttribute("data-corregir"), n=b.getAttribute("data-nombre");
+    var f=$("asistFecha").value || today();
+    if(claveOK){ abrirCorreccion(u,n,f); return; }
+    pedirClave(function(){ claveOK=true; abrirCorreccion(u,n,f); },
+      "Escribe la clave de supervisor para corregir las marcas de "+n);
+  });
   $("asistFecha").addEventListener("change", renderAsistSup);
   $("btnVolverAsist").addEventListener("click", showMenu);
   $("btnCsvAsist").addEventListener("click", function(){
