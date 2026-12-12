@@ -208,6 +208,47 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
 /* ---------- Zonas de limpieza ---------- */
 .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:16px}
 .zonalist{display:flex;flex-direction:column;gap:24px;padding:16px}
+/* control de asistencia: identidad propia en rojo para que no se confunda con los registros sanitarios */
+#viewAsist, .mod.rojo{ --accent:#A4332B; --accent-ink:#FFFFFF; --accent-soft:#F7E2DF; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #viewAsist,
+  :root:not([data-theme="light"]) .mod.rojo{ --accent:#E8796C; --accent-ink:#2A0F0C; --accent-soft:#3A1C19; } }
+:root[data-theme="dark"] #viewAsist, :root[data-theme="dark"] .mod.rojo{ --accent:#E8796C; --accent-ink:#2A0F0C; --accent-soft:#3A1C19; }
+.marcador{position:relative;padding:26px 22px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.estadoAct .k{display:block;font-family:var(--disp);font-size:26px;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+.estadoAct .v{display:block;margin-top:4px;font-size:14px;color:var(--ink-2)}
+.relojAct{font-family:var(--mono);font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.botonera{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%;max-width:420px}
+.btn-marcar{width:100%;padding:18px 20px;font-size:18px;border-radius:14px}
+.btn-permiso{position:absolute;top:12px;right:12px;width:auto;padding:5px 12px;font-size:12px;
+  border-radius:999px;border-color:var(--warn);color:var(--warn);background:transparent}
+@media(max-width:560px){ .marcador{padding-top:46px} }
+.btn-cerrada{opacity:.55;pointer-events:none}
+.marca-tag{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.marca-tag.ent{border-color:var(--ok);color:var(--ok)}
+.marca-tag.sal{border-color:var(--warn);color:var(--warn)}
+.marca-tag.fin{border-color:var(--ink-3);color:var(--ink-3)}
+/* resumen mensual */
+.calmes{font-size:12px}
+.calmes th,.calmes td{padding:5px 6px;white-space:nowrap}
+.calmes thead th{font-size:10px;text-align:center}
+.calmes th.dia{min-width:30px}
+.calmes th.dom,.calmes td.dom{background:var(--bad-soft);color:var(--bad)}
+.calmes td.dia{text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.calmes td.falta{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.calmes td.corto{color:var(--bad);font-weight:700}
+.calmes td.extra{color:var(--ok);font-weight:700}
+.calmes td.persona{position:sticky;left:0;background:var(--paper);font-weight:600;white-space:nowrap;z-index:1}
+.calmes th.persona{position:sticky;left:0;background:var(--paper-2);text-align:left;z-index:2}
+.calmes td.tot{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line-soft);
+  font-size:12px;color:var(--ink-3);align-items:center}
+.leyenda .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.leyenda .sw.dom{background:var(--bad-soft);border:1px solid var(--bad)}
+.leyenda .sw.falta{background:var(--warn-soft);border:1px solid var(--warn)}
+.leyenda .sw.corto{background:var(--bad)}
+.leyenda .sw.extra{background:var(--ok)}
+.celmonto{width:110px;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .zonasec .zones{padding:0}
 .zone{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid var(--line);border-radius:10px;
   background:var(--paper-2);cursor:pointer;text-align:left}
@@ -256,6 +297,9 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
 </symbol>
 <symbol id="i-clean" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
   <path d="M9 3h4l1 6H8l1-6z"></path><path d="M8 9h6l1.5 5H6.5L8 9z"></path><path d="M7 14h9v6H7z"></path><path d="M10 16v2M13 16v2"></path>
+</symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path>
 </symbol>
 <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
   <path d="M4 12.5 9.5 18 20 6.5"></path>
@@ -464,6 +508,99 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
         <tbody id="limpBody"></tbody>
       </table></div>
       <div class="empty hidden" id="limpEmpty"><strong>Sin registros</strong>Marca las zonas limpiadas y guarda.</div>
+    </div>
+  </main>
+
+  <!-- Control de asistencia -->
+  <main id="viewAsist" class="hidden">
+    <div class="crumb"><button class="btn btn-sm" id="btnVolverAsist" type="button">← Registros</button></div>
+    <div class="page-head">
+      <span class="eyebrow">Módulo</span>
+      <h2 class="caps">Control de asistencia</h2>
+      <p>Marca tu llegada, la colación y tu salida. Queda guardado con tu nombre y la hora exacta.</p>
+    </div>
+
+    <div class="panel marcador">
+      <div class="estadoAct">
+        <span class="k" id="asistEstado">Fuera de turno</span>
+        <span class="v" id="asistDesde">Todavía no marcas tu llegada</span>
+      </div>
+      <div class="botonera">
+        <button class="btn btn-primary btn-marcar" type="button" id="btnMarcar">Marcar llegada</button>
+        <button class="btn btn-permiso hidden" type="button" id="btnPermiso">Salir con permiso</button>
+      </div>
+      <div class="relojAct" id="asistReloj">--:--</div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar"><div class="field grow"><label>Mis marcas de hoy</label>
+        <span class="datehint" id="asistResumen">—</span></div></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Hora</th><th>Marca</th><th class="right">Transcurrido</th></tr></thead>
+        <tbody id="asistBody"></tbody>
+      </table></div>
+      <div class="empty hidden" id="asistEmpty"><strong>Sin marcas hoy</strong>Aprieta el botón de arriba para marcar tu llegada.</div>
+    </div>
+
+    <div id="asistSup" class="hidden">
+      <div class="crumb" style="margin-top:14px"><button class="btn btn-primary" id="btnMes" type="button">Resumen del mes →</button></div>
+      <div class="page-head" style="margin-top:8px">
+        <span class="eyebrow">Supervisión</span>
+        <h2 style="font-size:22px">Jornada del personal</h2>
+        <p>Resumen por persona del día seleccionado.</p>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="field"><label for="asistFecha">Fecha</label><input id="asistFecha" type="date"></div>
+          <div class="field grow"><label>&nbsp;</label><span class="datehint" id="asistSupResumen">—</span></div>
+          <div class="field"><label>&nbsp;</label><button class="btn" id="btnCsvAsist" type="button">Exportar CSV</button></div>
+        </div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Persona</th><th>Llegada</th><th>Colación</th><th>Regreso</th><th>Permisos</th><th>Salida</th><th class="right">Horas</th></tr></thead>
+          <tbody id="asistSupBody"></tbody>
+        </table></div>
+        <div class="empty hidden" id="asistSupEmpty"><strong>Sin marcas en esta fecha</strong>Nadie ha marcado todavía.</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Resumen mensual para contabilidad -->
+  <main id="viewMes" class="hidden">
+    <div class="crumb"><button class="btn btn-sm" id="btnVolverMes" type="button">← Asistencia</button></div>
+    <div class="page-head">
+      <span class="eyebrow">Supervisión</span>
+      <h2 class="caps">Resumen del mes</h2>
+      <p>Horas trabajadas día por día y los montos del mes, listos para enviar a contabilidad.</p>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <div class="field"><label for="mesSel">Mes</label><input id="mesSel" type="month"></div>
+        <div class="field grow"><label>&nbsp;</label><span class="datehint" id="mesResumen">—</span></div>
+        <div class="field"><label>&nbsp;</label><button class="btn btn-primary" id="btnCsvMes" type="button">Exportar para contabilidad</button></div>
+      </div>
+      <div class="tablewrap"><table class="calmes"><thead id="mesHead"></thead><tbody id="mesBody"></tbody></table></div>
+      <div class="empty hidden" id="mesEmpty"><strong>Sin marcas en este mes</strong>Elige otro mes o espera a que el personal marque.</div>
+      <div class="leyenda">
+        <span><i class="sw dom"></i> domingo o feriado</span>
+        <span><i class="sw falta"></i> día hábil sin marcar</span>
+        <span><i class="sw corto"></i> no completó su jornada</span>
+        <span><i class="sw extra"></i> hizo horas extra</span>
+      </div>
+    </div>
+
+    <div class="page-head" style="margin-top:8px">
+      <span class="eyebrow">Planilla</span>
+      <h2 style="font-size:22px">Montos del mes</h2>
+      <p>Escribe directamente en la tabla: se guarda solo, por trabajador y por mes.</p>
+    </div>
+    <div class="panel">
+      <div class="tablewrap"><table>
+        <thead><tr><th>Persona</th><th class="right">Vales</th><th class="right">Adelantos</th>
+          <th class="right">Desc. caja</th><th class="right">Bonos</th><th>Observaciones</th></tr></thead>
+        <tbody id="montosBody"></tbody>
+      </table></div>
+      <div class="hojafoot">Los atrasos y las horas extra salen solos de las marcas, no se escriben aquí.</div>
     </div>
   </main>
 
@@ -698,7 +835,8 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
 
   var ORDER=["temperatura","limpieza","ingreso","salida"];
   function collName(m){ return MODS[m].coll || m; }
-  function nuevoData(){ var o={}; ORDER.forEach(function(m){ o[m]=[]; }); return o; }
+  var MODULOS=ORDER.concat(["asistencia","nomina"]);
+  function nuevoData(){ var o={}; MODULOS.forEach(function(m){ o[m]=[]; }); return o; }
   var LABELS={fecha:"Fecha",hora:"Hora",equipo:"Equipo",temperatura:"Temp. °C",estado:"Estado",responsable:"Responsable",
     area:"Área",tarea:"Tarea",producto:"Producto",tipo:"Tipo",estacion:"Estación",ubicacion:"Ubicación",hallazgo:"Hallazgo",
     movimiento:"Movimiento",lote:"Lote",cantidad:"Cantidad",contraparte:"Proveedor / destino",unidad:"Unidad",vencimiento:"Vencimiento",factura:"N° factura"};
@@ -712,6 +850,7 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
       {g:"Refrigerados", ms:["Máquina 1","Máquina 2","Máquina 3","Máquina 4","Máquina 5","Máquina 6","Máquina 7"], min:0, max:5},
       {g:"Congelados", ms:["Máquina 1","Máquina 2","Máquina 3","Máquina 4"], max:-12},
       {g:"Rotisería", ms:["Máquina 1","Máquina 2","Máquina 3"], min:0, max:5},
+      {g:"Repostería", ms:["Máquina 1"], min:0, max:5},
       {g:"Helados", ms:["Máquina 1","Máquina 2","Máquina 3"], max:-12}
     ]},
     anibal:{ n:"Casa Vera", d:"Aníbal Pinto 1405", corto:"Aníbal Pinto 1405", logo:LOGO_CASAVERA, grupos:[
@@ -846,6 +985,15 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
   }
   function pintar(m){
     renderMenu();
+    if(m==="asistencia"||m==="nomina"){
+      if(m==="asistencia" && cur==="asistencia"){ renderAsist(); return; }
+      if(cur!=="mes") return;
+      /* el repintado espera al final del evento y no interrumpe a quien está escribiendo un monto */
+      var act=document.activeElement;
+      if(act && act.getAttribute && act.getAttribute("data-mon")) return;
+      setTimeout(renderMes, 0);
+      return;
+    }
     if(cur !== m) return;
     if(MODS[m].machines){ renderMaqs(); if(maq) renderMaq(); }
     else if(MODS[m].zones){ renderLimp(); }
@@ -985,11 +1133,13 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
     if(!sb || !cuenta) return;
     sb.from("registros").select("*").eq("sede", cuenta).limit(5000).then(function(res){
       if(res.error){ avisoError(res.error.message); return; }
-      var porMod = {}; ORDER.forEach(function(m){ porMod[m]=[]; });
+      var porMod = {}; MODULOS.forEach(function(m){ porMod[m]=[]; });
       (res.data||[]).forEach(function(r){ if(porMod[r.modulo]) porMod[r.modulo].push(filaAObjeto(r)); });
-      ORDER.forEach(function(m){ data[m] = porMod[m].sort(sortRows); });
+      MODULOS.forEach(function(m){ data[m] = porMod[m].sort(sortRows); });
       renderMenu();
-      if(cur){ pintar(cur); } else if(histMod){ renderHistDetalle(); }
+      if(cur==="asistencia"){ renderAsist(); }
+      else if(cur==="mes"){ renderMes(); }
+      else if(cur){ pintar(cur); } else if(histMod){ renderHistDetalle(); }
     });
   }
   setInterval(function(){ if(user && !document.hidden) cargarTodo(); }, 60000);
@@ -999,7 +1149,7 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
   /* ---------- menú ---------- */
   function showOnly(id){
     if(id!=="viewHist") histMod=null;
-    ["viewMenu","viewMaqs","viewMaq","viewLimp","viewMod","viewHist"].forEach(function(v){ $(v).classList.toggle("hidden", v!==id); });
+    ["viewMenu","viewMaqs","viewMaq","viewLimp","viewMod","viewHist","viewAsist","viewMes"].forEach(function(v){ $(v).classList.toggle("hidden", v!==id); });
     window.scrollTo(0,0);
   }
   function showMenu(){ cur=null; maq=null; histMod=null; showOnly("viewMenu"); renderMenu(); pushNav(); }
@@ -1011,6 +1161,8 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
   /* Historial: atrás del navegador + memoria de la ubicación (nada se pierde) */
   function stateNow(){
     if(histMod) return {v:"hist",mod:histMod};
+    if(cur==="asistencia") return {v:"asist"};
+    if(cur==="mes") return {v:"mes"};
     if(!cur) return {v:"menu"};
     if(MODS[cur].machines) return maq ? {v:"maq",mod:cur,maq:maq} : {v:"maqs",mod:cur};
     return {v:"mod",mod:cur};
@@ -1025,6 +1177,8 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
     navigating=true;
     try{
       if(!s || s.v==="menu") showMenu();
+      else if(s.v==="asist" && hayAsistencia()) openAsist();
+      else if(s.v==="mes" && hayAsistencia() && puedeEditar()){ cur="mes"; showOnly("viewMes"); if(!$("mesSel").value) $("mesSel").value=mesDeHoy(); renderMes(); }
       else if(s.v==="maqs") showMaqs();
       else if(s.v==="maq"){ cur="temperatura"; openMaq(s.maq); }
       else if(s.v==="hist" && MODS[s.mod]) openHist(s.mod);
@@ -1060,6 +1214,15 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
         '<span class="count">'+n+(n===1?" registro":" registros")+' · '+hoy+' en '+esc(wDate||"")+'</span>'+
         '</span></button>';
     }).join("");
+    if(hayAsistencia()){
+      var hoyA = data.asistencia.filter(function(r){ return r.fecha===today(); });
+      var mias = hoyA.filter(function(r){ return r.usuario===miUsuario(); }).length;
+      $("menuGrid").innerHTML += '<button class="mod rojo" type="button" data-mod="asistencia">'+
+        '<span class="ic"><svg><use href="#i-clock"></use></svg></span>'+
+        '<span><h3>Control de asistencia</h3><p>Marca tu llegada, la colación y tu salida.</p>'+
+        '<span class="count">'+mias+(mias===1?" marca tuya hoy":" marcas tuyas hoy")+
+        (puedeEditar()? ' · '+hoyA.length+' del equipo' : '')+'</span></span></button>';
+    }
     renderHist();
     if(histMod) renderHistDetalle();
   }
@@ -1283,7 +1446,300 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
   });
 
   /* ---------- módulo ---------- */
+  /* ---------- control de asistencia (piloto: Licores Casa Vera) ---------- */
+  var SEDE_ASISTENCIA = "licores";
+  function hayAsistencia(){ return cuenta === SEDE_ASISTENCIA; }
+  var MARCAS = {
+    llegada:          { l:"Llegada",             cls:"ent", dentro:true,  btn:"Marcar llegada" },
+    colacion_salida:  { l:"Salida a colación",   cls:"sal", dentro:false, btn:"Salir a colación" },
+    colacion_regreso: { l:"Regreso de colación", cls:"ent", dentro:true,  btn:"Volver de colación" },
+    permiso_salida:   { l:"Salida con permiso",  cls:"sal", dentro:false, btn:"Salir con permiso" },
+    permiso_regreso:  { l:"Regreso de permiso",  cls:"ent", dentro:true,  btn:"Volver de permiso" },
+    salida:           { l:"Salida",              cls:"fin", dentro:false, btn:"Marcar salida" }
+  };
+  function miUsuario(){ return (perfil && perfil.usuario) || nameOf(user); }
+  function hm(h){ var p=(h||"").split(":"); return p.length<2 ? null : Number(p[0])*60+Number(p[1]); }
+  function durTxt(min){
+    if(min==null || isNaN(min)) return "—";
+    var h=Math.floor(min/60), m=Math.round(min%60);
+    return h ? h+" h "+(m<10?"0":"")+m+" min" : m+" min";
+  }
+  function marcasDe(usuario, f){
+    return data.asistencia.filter(function(r){
+      return r.fecha===f && (!usuario || r.usuario===usuario);
+    }).sort(function(a,b){ return (a.hora||"").localeCompare(b.hora||"") || (a.creado||0)-(b.creado||0); });
+  }
+  function proximaMarca(ms){
+    if(!ms.length) return "llegada";
+    var ult=ms[ms.length-1].tipo;
+    if(ult==="salida") return null;
+    if(ult==="permiso_salida") return "permiso_regreso";
+    if(ult==="colacion_salida") return "colacion_regreso";
+    return ms.some(function(x){ return x.tipo==="colacion_regreso"; }) ? "salida" : "colacion_salida";
+  }
+  function estaDentro(ms){
+    if(!ms.length) return false;
+    var d=MARCAS[ms[ms.length-1].tipo];
+    return !!(d && d.dentro);
+  }
+  function minutosTrabajados(ms, f){
+    var total=0, desde=null;
+    ms.forEach(function(r){
+      var d=MARCAS[r.tipo], t=hm(r.hora); if(!d || t==null) return;
+      if(d.dentro) desde=t;
+      else if(desde!=null){ total += Math.max(0, t-desde); desde=null; }
+    });
+    if(desde!=null && f===today()){ var ahora=hm(nowHM()); if(ahora!=null) total += Math.max(0, ahora-desde); }
+    return total;
+  }
+  function renderAsist(){
+    var hoy=today(), mias=marcasDe(miUsuario(), hoy);
+    var sig=proximaMarca(mias), ult=mias[mias.length-1];
+
+    var est=$("asistEstado"), des=$("asistDesde");
+    if(!mias.length){ est.textContent="Fuera de turno"; des.textContent="Todavía no marcas tu llegada"; }
+    else if(sig===null){ est.textContent="Jornada cerrada"; des.textContent="Saliste a las "+(ult.hora||"")+" · "+durTxt(minutosTrabajados(mias,hoy))+" trabajados"; }
+    else if(ult.tipo==="colacion_salida"){ est.textContent="En colación"; des.textContent="Desde las "+(ult.hora||""); }
+    else if(ult.tipo==="permiso_salida"){ est.textContent="Con permiso"; des.textContent="Desde las "+(ult.hora||""); }
+    else { est.textContent="En turno"; des.textContent="Desde las "+(mias[0].hora||"")+" · "+durTxt(minutosTrabajados(mias,hoy))+" trabajados"; }
+
+    var b=$("btnMarcar");
+    if(sig===null){ b.textContent="Jornada cerrada"; b.classList.add("btn-cerrada"); b.removeAttribute("data-tipo"); }
+    else { b.textContent=MARCAS[sig].btn; b.classList.remove("btn-cerrada"); b.setAttribute("data-tipo", sig); }
+
+    var p=$("btnPermiso");
+    var puedePermiso = estaDentro(mias) && sig!=="permiso_regreso";
+    p.classList.toggle("hidden", !puedePermiso);
+
+    $("asistReloj").textContent = hoy+" · "+nowHM();
+
+    var prev=null;
+    $("asistBody").innerHTML = mias.map(function(r){
+      var d=MARCAS[r.tipo]||{l:r.tipo,cls:""};
+      var t=hm(r.hora), desde=prev!=null && t!=null ? durTxt(t-prev) : "—";
+      prev=t;
+      return '<tr><td class="num">'+esc(r.hora||"—")+'</td>'+
+        '<td><span class="marca-tag '+d.cls+'">'+esc(d.l)+'</span></td>'+
+        '<td class="right num">'+esc(desde)+'</td></tr>';
+    }).join("");
+    $("asistEmpty").classList.toggle("hidden", mias.length>0);
+    $("asistResumen").textContent = mias.length
+      ? mias.length+" marca"+(mias.length===1?"":"s")+" hoy · "+durTxt(minutosTrabajados(mias,hoy))+" trabajados"
+      : "Sin marcas todavía";
+
+    $("asistSup").classList.toggle("hidden", !puedeEditar());
+    if(puedeEditar()) renderAsistSup();
+  }
+  function renderAsistSup(){
+    var f=$("asistFecha").value || today();
+    var todas=marcasDe(null, f), porPersona={};
+    todas.forEach(function(r){
+      var k=r.usuario || r.responsable || "—";
+      (porPersona[k]=porPersona[k]||{nombre:r.responsable||k, ms:[]}).ms.push(r);
+    });
+    var filas=Object.keys(porPersona).sort(function(a,b){
+      return porPersona[a].nombre.localeCompare(porPersona[b].nombre);
+    });
+    $("asistSupBody").innerHTML = filas.map(function(k){
+      var o=porPersona[k], ms=o.ms;
+      var de=function(t){ var x=ms.filter(function(r){ return r.tipo===t; })[0]; return x ? x.hora : ""; };
+      var permisos=ms.filter(function(r){ return r.tipo==="permiso_salida"; }).length;
+      var cerrada=ms.some(function(r){ return r.tipo==="salida"; });
+      return '<tr><td>'+esc(o.nombre)+'</td>'+
+        '<td class="num">'+esc(de("llegada")||"—")+'</td>'+
+        '<td class="num">'+esc(de("colacion_salida")||"—")+'</td>'+
+        '<td class="num">'+esc(de("colacion_regreso")||"—")+'</td>'+
+        '<td class="num">'+(permisos||"—")+'</td>'+
+        '<td class="num">'+esc(de("salida")||(cerrada?"—":"en turno"))+'</td>'+
+        '<td class="right num">'+esc(durTxt(minutosTrabajados(ms,f)))+'</td></tr>';
+    }).join("");
+    $("asistSupEmpty").classList.toggle("hidden", filas.length>0);
+    $("asistSupResumen").textContent = filas.length
+      ? filas.length+" persona"+(filas.length===1?"":"s")+" con marcas · "+todas.length+" marcas en total"
+      : "Sin marcas en esta fecha";
+  }
+  function marcar(tipo){
+    if(!tipo || !MARCAS[tipo]) return;
+    save("asistencia", null, {
+      tipo: tipo, usuario: miUsuario(), fecha: today(), hora: nowHM(),
+      responsable: nameOf(user), creado: Date.now()
+    });
+    toast(MARCAS[tipo].l+" registrada a las "+nowHM());
+    renderAsist();
+  }
+  $("btnMarcar").addEventListener("click", function(){ marcar(this.getAttribute("data-tipo")); });
+  $("btnPermiso").addEventListener("click", function(){ marcar("permiso_salida"); });
+  $("asistFecha").addEventListener("change", renderAsistSup);
+  $("btnVolverAsist").addEventListener("click", showMenu);
+  $("btnCsvAsist").addEventListener("click", function(){
+    var f=$("asistFecha").value || today();
+    var q=function(s){ return '"'+String(s==null?"":s).replace(/"/g,'""')+'"'; };
+    var csv="﻿"+["Fecha","Hora","Persona","Usuario","Marca"].map(q).join(";")+"\n"+
+      marcasDe(null,f).map(function(r){
+        return [r.fecha,r.hora,r.responsable,r.usuario,(MARCAS[r.tipo]||{}).l||r.tipo].map(q).join(";");
+      }).join("\n");
+    descargar("asistencia-"+f+".csv", csv, "text/csv");
+  });
+  function openAsist(){
+    cur="asistencia"; maq=null; histMod=null; showOnly("viewAsist");
+    if(!$("asistFecha").value) $("asistFecha").value=today();
+    renderAsist(); pushNav();
+  }
+  setInterval(function(){ if(user && cur==="asistencia" && !document.hidden) renderAsist(); }, 30000);
+
+  /* ---------- resumen mensual para contabilidad ---------- */
+  /* Feriados legales de Chile. Hay que agregar los años nuevos a mano cuando corresponda. */
+  var FERIADOS = {
+    "2026-01-01":"Año Nuevo","2026-04-03":"Viernes Santo","2026-04-04":"Sábado Santo",
+    "2026-05-01":"Día del Trabajo","2026-05-21":"Glorias Navales","2026-06-21":"Pueblos Indígenas",
+    "2026-06-29":"San Pedro y San Pablo","2026-07-16":"Virgen del Carmen","2026-08-15":"Asunción de la Virgen",
+    "2026-09-18":"Independencia Nacional","2026-09-19":"Glorias del Ejército","2026-10-12":"Encuentro de Dos Mundos",
+    "2026-10-31":"Iglesias Evangélicas","2026-11-01":"Todos los Santos","2026-12-08":"Inmaculada Concepción",
+    "2026-12-25":"Navidad",
+    "2027-01-01":"Año Nuevo","2027-03-26":"Viernes Santo","2027-03-27":"Sábado Santo",
+    "2027-05-01":"Día del Trabajo","2027-05-21":"Glorias Navales","2027-06-21":"Pueblos Indígenas",
+    "2027-06-28":"San Pedro y San Pablo","2027-07-16":"Virgen del Carmen","2027-08-15":"Asunción de la Virgen",
+    "2027-09-17":"Feriado Fiestas Patrias","2027-09-18":"Independencia Nacional","2027-09-19":"Glorias del Ejército",
+    "2027-10-11":"Encuentro de Dos Mundos","2027-10-31":"Iglesias Evangélicas","2027-11-01":"Todos los Santos",
+    "2027-12-08":"Inmaculada Concepción","2027-12-25":"Navidad"
+  };
+  /* jornada semanal de 42 horas: lunes, viernes y sábado 7:30 · martes a jueves 6:30 · domingo libre */
+  var JORNADA = [0, 7.5, 6.5, 6.5, 6.5, 7.5, 7.5];   /* 0 = domingo */
+  var DIALETRA = ["D","L","M","M","J","V","S"];
+  function esFeriado(f){ return !!FERIADOS[f]; }
+  function diaSemana(f){ return new Date(f+"T12:00:00").getDay(); }
+  function esperadoDe(f){ return (diaSemana(f)===0 || esFeriado(f)) ? 0 : JORNADA[diaSemana(f)]; }
+  function diasDelMes(mes){
+    var a=Number(mes.slice(0,4)), m=Number(mes.slice(5,7));
+    var n=new Date(a, m, 0).getDate(), out=[];
+    for(var d=1; d<=n; d++) out.push(mes+"-"+(d<10?"0":"")+d);
+    return out;
+  }
+  function mesDeHoy(){ return today().slice(0,7); }
+  function horasTxt(h){
+    if(!h) return "—";
+    var m=Math.round(h*60), hh=Math.floor(m/60), mm=m%60;
+    return hh+":"+(mm<10?"0":"")+mm;
+  }
+  function nominaDe(usuario, mes){
+    return data.nomina.filter(function(r){ return r.usuario===usuario && r.fecha===mes+"-01"; })[0] || null;
+  }
+  function personasDelMes(mes){
+    var dias=diasDelMes(mes), set={};
+    data.asistencia.forEach(function(r){
+      if((r.fecha||"").slice(0,7)!==mes) return;
+      var k=r.usuario||r.responsable||"—";
+      (set[k]=set[k]||{usuario:k, nombre:r.responsable||k, dias:{}});
+      (set[k].dias[r.fecha]=set[k].dias[r.fecha]||[]).push(r);
+    });
+    data.nomina.forEach(function(r){
+      if(r.fecha!==mes+"-01") return;
+      var k=r.usuario||"—";
+      if(!set[k]) set[k]={usuario:k, nombre:r.nombre||r.responsable||k, dias:{}};
+    });
+    return Object.keys(set).map(function(k){
+      var p=set[k], tot=0, atraso=0, extra=0, sinMarcar=0;
+      dias.forEach(function(f){
+        var esp=esperadoDe(f), ms=p.dias[f];
+        if(ms && ms.length){
+          var h=minutosTrabajados(ms.sort(function(a,b){ return (a.hora||"").localeCompare(b.hora||""); }), f)/60;
+          p.dias[f].horas=h; tot+=h;
+          if(esp && h<esp) atraso += esp-h;
+          if(h>esp) extra += h-esp;
+        } else if(esp){ sinMarcar++; }
+      });
+      p.total=tot; p.atraso=atraso; p.extra=extra; p.sinMarcar=sinMarcar;
+      p.esperado=dias.reduce(function(s,f){ return s+esperadoDe(f); },0);
+      return p;
+    }).sort(function(a,b){ return a.nombre.localeCompare(b.nombre); });
+  }
+  function renderMes(){
+    var mes=$("mesSel").value || mesDeHoy();
+    var dias=diasDelMes(mes), gente=personasDelMes(mes);
+
+    $("mesHead").innerHTML = '<tr><th class="persona">Persona</th>'+
+      dias.map(function(f){
+        var dd=diaSemana(f), rojo=(dd===0||esFeriado(f));
+        return '<th class="dia'+(rojo?" dom":"")+'" title="'+esc(FERIADOS[f]||"")+'">'+
+          Number(f.slice(8))+'<br>'+DIALETRA[dd]+'</th>';
+      }).join("")+
+      '<th class="right">Trabajadas</th><th class="right">Esperadas</th>'+
+      '<th class="right">Atrasos</th><th class="right">Extras</th><th class="right">Sin marcar</th></tr>';
+
+    $("mesBody").innerHTML = gente.map(function(p){
+      return '<tr><td class="persona">'+esc(p.nombre)+'</td>'+
+        dias.map(function(f){
+          var esp=esperadoDe(f), d=p.dias[f], h=d&&d.horas;
+          var cls="dia";
+          if(!esp) cls+=" dom";
+          else if(!d) cls+=" falta";
+          else if(h<esp) cls+=" corto";
+          else if(h>esp) cls+=" extra";
+          return '<td class="'+cls+'">'+(h?esc(horasTxt(h)):(esp&&!d?"·":"—"))+'</td>';
+        }).join("")+
+        '<td class="tot">'+esc(horasTxt(p.total))+'</td>'+
+        '<td class="tot">'+esc(horasTxt(p.esperado))+'</td>'+
+        '<td class="tot">'+esc(horasTxt(p.atraso))+'</td>'+
+        '<td class="tot">'+esc(horasTxt(p.extra))+'</td>'+
+        '<td class="tot">'+(p.sinMarcar||"—")+'</td></tr>';
+    }).join("");
+    $("mesEmpty").classList.toggle("hidden", gente.length>0);
+    $("mesResumen").textContent = gente.length
+      ? gente.length+" persona"+(gente.length===1?"":"s")+" · jornada de 42 h semanales"
+      : "Sin marcas en este mes";
+
+    $("montosBody").innerHTML = gente.map(function(p){
+      var n=nominaDe(p.usuario, mes) || {};
+      var cel=function(k, t){
+        return '<td><input class="celmonto" data-mon="'+esc(p.usuario)+'" data-k="'+esc(k)+'" type="'+t+'"'+
+          (t==="number"?' step="1" min="0"':'')+' value="'+esc(n[k]==null?"":n[k])+'"></td>';
+      };
+      return '<tr><td>'+esc(p.nombre)+'</td>'+
+        cel("vales","number")+cel("adelantos","number")+cel("descuento","number")+cel("bonos","number")+
+        '<td><input class="cel" data-mon="'+esc(p.usuario)+'" data-k="obs" type="text" value="'+esc(n.obs||"")+'"></td></tr>';
+    }).join("");
+  }
+  $("montosBody").addEventListener("change", function(e){
+    var el=e.target; if(!el.getAttribute || !el.getAttribute("data-mon")) return;
+    if(!puedeEditar()){ toast("Solo el supervisor puede escribir los montos"); return; }
+    var u=el.getAttribute("data-mon"), mes=$("mesSel").value || mesDeHoy();
+    var fila=nominaDe(u, mes), gente=personasDelMes(mes);
+    var quien=gente.filter(function(p){ return p.usuario===u; })[0] || {nombre:u};
+    var obj={ usuario:u, nombre:quien.nombre, fecha:mes+"-01", hora:"", responsable:quien.nombre, creado:Date.now() };
+    ["vales","adelantos","descuento","bonos","obs"].forEach(function(k){
+      var inp=$("montosBody").querySelector('[data-mon="'+u+'"][data-k="'+k+'"]');
+      obj[k] = inp ? (inp.type==="number" ? (inp.value===""?"":Number(inp.value)) : inp.value.trim()) : "";
+    });
+    save("nomina", fila?fila.id:null, obj);
+    toast("Guardado");
+  });
+  $("mesSel").addEventListener("change", renderMes);
+  $("btnMes").addEventListener("click", function(){
+    cur="mes"; maq=null; histMod=null; showOnly("viewMes");
+    if(!$("mesSel").value) $("mesSel").value=mesDeHoy();
+    renderMes(); pushNav();
+  });
+  $("btnVolverMes").addEventListener("click", openAsist);
+  $("btnCsvMes").addEventListener("click", function(){
+    var mes=$("mesSel").value || mesDeHoy(), dias=diasDelMes(mes), gente=personasDelMes(mes);
+    var q=function(s){ return '"'+String(s==null?"":s).replace(/"/g,'""')+'"'; };
+    var cab=["Persona","Usuario"].concat(dias.map(function(f){ return f.slice(8)+" "+DIALETRA[diaSemana(f)]; }))
+      .concat(["Horas trabajadas","Horas esperadas","Atrasos (h)","Horas extra","Dias sin marcar",
+               "Vales","Adelantos","Descuento de caja","Bonos","Observaciones"]);
+    var filas=gente.map(function(p){
+      var n=nominaDe(p.usuario, mes) || {};
+      return [p.nombre, p.usuario].concat(dias.map(function(f){
+        var d=p.dias[f]; return d&&d.horas ? horasTxt(d.horas) : (esperadoDe(f)?"":"libre");
+      })).concat([horasTxt(p.total),horasTxt(p.esperado),horasTxt(p.atraso),horasTxt(p.extra),p.sinMarcar||0,
+                  n.vales||"",n.adelantos||"",n.descuento||"",n.bonos||"",n.obs||""]);
+    });
+    var csv="﻿"+[cab].concat(filas).map(function(r){ return r.map(q).join(";"); }).join("\n");
+    var ok=descargar("asistencia-"+(SEDES[cuenta]?cuenta:"local")+"-"+mes+".csv", csv, "text/csv");
+    toast(ok ? "Archivo descargado · ábrelo con Excel" : "No se pudo descargar");
+  });
+
   function openMod(m){
+    if(m==="asistencia"){ openAsist(); return; }
     cur=m; maq=null; var d=MODS[m];
     if(d.machines){ showOnly("viewMaqs"); renderMaqs(); pushNav(); return; }
     if(d.zones){ openLimp(); return; }
@@ -1570,7 +2026,7 @@ table.minihist .num{font-family:var(--mono);font-variant-numeric:tabular-nums;wh
 
   /* guardado común */
   function save(m, id, obj){
-    var fijo=MODS[m].fijo;
+    var fijo=(MODS[m]||{}).fijo;
     if(fijo){ obj=Object.assign({},obj); for(var k in fijo){ obj[k]=fijo[k]; } }
     if(!obj.fecha) obj.fecha = wDate || today();
     if(!obj.responsable) obj.responsable = nameOf(user);
